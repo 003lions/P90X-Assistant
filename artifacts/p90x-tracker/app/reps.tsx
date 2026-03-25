@@ -162,19 +162,24 @@ export default function RepsSheet() {
         ]}
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        renderItem={({ item: exercise, index }) => (
-          <ExerciseRow
-            exercise={exercise}
-            index={index}
-            workoutTitle={workoutTitle}
-            week={selectedWeek}
-            isCurrentWeek={selectedWeek === currentWeek}
-            theme={theme}
-            isDark={isDark}
-            getEntry={getEntry}
-            setEntry={setEntry}
-          />
-        )}
+        renderItem={({ item: exercise, index }) => {
+          const selectedIdx = weeks.indexOf(selectedWeek);
+          const prevWeek = selectedIdx > 0 ? weeks[selectedIdx - 1] : null;
+          return (
+            <ExerciseRow
+              exercise={exercise}
+              index={index}
+              workoutTitle={workoutTitle}
+              week={selectedWeek}
+              prevWeek={prevWeek ?? undefined}
+              isCurrentWeek={selectedWeek === currentWeek}
+              theme={theme}
+              isDark={isDark}
+              getEntry={getEntry}
+              setEntry={setEntry}
+            />
+          );
+        }}
         ItemSeparatorComponent={() => (
           <View style={[styles.separator, { backgroundColor: theme.border }]} />
         )}
@@ -188,6 +193,7 @@ interface ExerciseRowProps {
   index: number;
   workoutTitle: string;
   week: number;
+  prevWeek?: number;
   isCurrentWeek: boolean;
   theme: typeof Colors.light;
   isDark: boolean;
@@ -200,6 +206,7 @@ function ExerciseRow({
   index,
   workoutTitle,
   week,
+  prevWeek,
   isCurrentWeek,
   theme,
   isDark,
@@ -208,6 +215,8 @@ function ExerciseRow({
 }: ExerciseRowProps) {
   const round1 = getEntry(workoutTitle, week, exercise.id, 1);
   const round2 = getEntry(workoutTitle, week, exercise.id, 2);
+  const prev1 = prevWeek != null ? getEntry(workoutTitle, prevWeek, exercise.id, 1) : null;
+  const prev2 = prevWeek != null ? getEntry(workoutTitle, prevWeek, exercise.id, 2) : null;
 
   return (
     <View style={[styles.exerciseRow, { backgroundColor: theme.backgroundSecondary }]}>
@@ -236,6 +245,9 @@ function ExerciseRow({
           weight={round1.weight}
           hasWeight={exercise.hasWeight}
           editable={isCurrentWeek}
+          prevWeek={prevWeek}
+          prevReps={prev1?.reps ?? ""}
+          prevWeight={prev1?.weight ?? ""}
           theme={theme}
           isDark={isDark}
           onRepsChange={(v) => setEntry(workoutTitle, week, exercise.id, 1, "reps", v)}
@@ -247,6 +259,9 @@ function ExerciseRow({
           weight={round2.weight}
           hasWeight={exercise.hasWeight}
           editable={isCurrentWeek}
+          prevWeek={prevWeek}
+          prevReps={prev2?.reps ?? ""}
+          prevWeight={prev2?.weight ?? ""}
           theme={theme}
           isDark={isDark}
           onRepsChange={(v) => setEntry(workoutTitle, week, exercise.id, 2, "reps", v)}
@@ -263,6 +278,9 @@ interface RoundInputRowProps {
   weight: string;
   hasWeight: boolean;
   editable: boolean;
+  prevWeek?: number;
+  prevReps?: string;
+  prevWeight?: string;
   theme: typeof Colors.light;
   isDark: boolean;
   onRepsChange: (v: string) => void;
@@ -275,6 +293,9 @@ function RoundInputRow({
   weight,
   hasWeight,
   editable,
+  prevWeek,
+  prevReps,
+  prevWeight,
   theme,
   isDark,
   onRepsChange,
@@ -285,6 +306,8 @@ function RoundInputRow({
     ? isDark ? "#2A2A2A" : "#F3F4F6"
     : isDark ? "#1F1F1F" : "#F9FAFB";
   const inputBorder = editable ? theme.border : "transparent";
+  const hasPrevReps = prevWeek != null && prevReps != null && prevReps !== "";
+  const hasPrevWeight = prevWeek != null && prevWeight != null && prevWeight !== "";
 
   return (
     <View style={styles.roundRow}>
@@ -301,35 +324,21 @@ function RoundInputRow({
       </Text>
 
       <View style={styles.inputGroup}>
-        <View style={styles.inputWithLabel}>
-          <Text style={[styles.fieldLabel, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
-            R
-          </Text>
-          <TextInput
-            style={[
-              styles.input,
-              {
-                backgroundColor: inputBg,
-                borderColor: inputBorder,
-                color: theme.text,
-                fontFamily: "Inter_600SemiBold",
-              },
-            ]}
-            value={reps}
-            onChangeText={onRepsChange}
-            placeholder={editable ? "—" : isEmpty ? "—" : ""}
-            placeholderTextColor={theme.textSecondary}
-            keyboardType="number-pad"
-            maxLength={3}
-            editable={editable}
-            selectTextOnFocus
-          />
-        </View>
-
-        {hasWeight && (
+        {/* Reps: prev reference + current input */}
+        <View style={styles.inputWithPrev}>
+          {hasPrevReps && (
+            <View style={[styles.prevValueChip, { backgroundColor: isDark ? "#1A1A1A" : "#EBEBEB" }]}>
+              <Text style={[styles.prevValueLabel, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
+                W{prevWeek}
+              </Text>
+              <Text style={[styles.prevValueNum, { color: theme.textSecondary, fontFamily: "Inter_600SemiBold" }]}>
+                {prevReps}
+              </Text>
+            </View>
+          )}
           <View style={styles.inputWithLabel}>
             <Text style={[styles.fieldLabel, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
-              W
+              R
             </Text>
             <TextInput
               style={[
@@ -341,15 +350,55 @@ function RoundInputRow({
                   fontFamily: "Inter_600SemiBold",
                 },
               ]}
-              value={weight}
-              onChangeText={onWeightChange}
+              value={reps}
+              onChangeText={onRepsChange}
               placeholder={editable ? "—" : isEmpty ? "—" : ""}
               placeholderTextColor={theme.textSecondary}
-              keyboardType="decimal-pad"
-              maxLength={5}
+              keyboardType="number-pad"
+              maxLength={3}
               editable={editable}
               selectTextOnFocus
             />
+          </View>
+        </View>
+
+        {/* Weight: prev reference + current input */}
+        {hasWeight && (
+          <View style={styles.inputWithPrev}>
+            {hasPrevWeight && (
+              <View style={[styles.prevValueChip, { backgroundColor: isDark ? "#1A1A1A" : "#EBEBEB" }]}>
+                <Text style={[styles.prevValueLabel, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
+                  W{prevWeek}
+                </Text>
+                <Text style={[styles.prevValueNum, { color: theme.textSecondary, fontFamily: "Inter_600SemiBold" }]}>
+                  {prevWeight}
+                </Text>
+              </View>
+            )}
+            <View style={styles.inputWithLabel}>
+              <Text style={[styles.fieldLabel, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
+                W
+              </Text>
+              <TextInput
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: inputBg,
+                    borderColor: inputBorder,
+                    color: theme.text,
+                    fontFamily: "Inter_600SemiBold",
+                  },
+                ]}
+                value={weight}
+                onChangeText={onWeightChange}
+                placeholder={editable ? "—" : isEmpty ? "—" : ""}
+                placeholderTextColor={theme.textSecondary}
+                keyboardType="decimal-pad"
+                maxLength={5}
+                editable={editable}
+                selectTextOnFocus
+              />
+            </View>
           </View>
         )}
       </View>
@@ -517,6 +566,27 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 10,
     flex: 1,
+    flexWrap: "wrap",
+  },
+  inputWithPrev: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  prevValueChip: {
+    borderRadius: 6,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    alignItems: "center",
+    minWidth: 36,
+  },
+  prevValueLabel: {
+    fontSize: 9,
+    lineHeight: 11,
+  },
+  prevValueNum: {
+    fontSize: 13,
+    lineHeight: 16,
   },
   inputWithLabel: {
     flexDirection: "row",
