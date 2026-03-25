@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: P90X Tracker API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: p90x
+    description: P90X workout schedule operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,45 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /p90x/today:
+    get:
+      operationId: getTodayWorkout
+      tags: [p90x]
+      summary: Get today's workout
+      description: Returns the workout for today based on the start date
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            description: ISO date string (YYYY-MM-DD) of when the program started
+      responses:
+        "200":
+          description: Today's workout details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkoutDay"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /p90x/schedule:
+    get:
+      operationId: getFullSchedule
+      tags: [p90x]
+      summary: Get full 90-day schedule
+      description: Returns the complete P90X 90-day workout schedule
+      responses:
+        "200":
+          description: Full schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FullSchedule"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +73,98 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    WorkoutDay:
+      type: object
+      properties:
+        day:
+          type: integer
+          description: Day number in the 90-day program (1-90)
+        week:
+          type: integer
+          description: Week number (1-13)
+        weekDay:
+          type: integer
+          description: Day within the week (1-7)
+        phase:
+          type: string
+          description: Phase of the program (Phase 1, Phase 2, Phase 3)
+        title:
+          type: string
+          description: Workout video title
+        description:
+          type: string
+          description: Description of what the workout focuses on
+        duration:
+          type: integer
+          description: Approximate duration in minutes
+        category:
+          type: string
+          description: Category (Strength, Cardio, Yoga, Kenpo, Stretch, Rest)
+        isRestDay:
+          type: boolean
+          description: Whether this is a rest/recovery day
+        completed:
+          type: boolean
+          description: Whether this workout has been marked complete
+        programComplete:
+          type: boolean
+          description: Whether the 90-day program is fully complete
+      required:
+        - day
+        - week
+        - weekDay
+        - phase
+        - title
+        - description
+        - duration
+        - category
+        - isRestDay
+        - completed
+        - programComplete
+    ScheduleEntry:
+      type: object
+      properties:
+        day:
+          type: integer
+        week:
+          type: integer
+        weekDay:
+          type: integer
+        phase:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        duration:
+          type: integer
+        category:
+          type: string
+        isRestDay:
+          type: boolean
+      required:
+        - day
+        - week
+        - weekDay
+        - phase
+        - title
+        - description
+        - duration
+        - category
+        - isRestDay
+    FullSchedule:
+      type: object
+      properties:
+        schedule:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScheduleEntry"
+      required:
+        - schedule
