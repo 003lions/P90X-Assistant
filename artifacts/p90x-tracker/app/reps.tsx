@@ -82,9 +82,10 @@ export default function RepsSheet() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.weekTabs}
       >
-        {weeks.map((w) => {
+        {weeks.map((w, idx) => {
           const isSelected = w === selectedWeek;
           const hasData = loaded && hasAnyDataForWeek(workoutTitle, w);
+          const prevWeeks = weeks.slice(0, idx);
           return (
             <Pressable
               key={w}
@@ -97,23 +98,40 @@ export default function RepsSheet() {
                 },
               ]}
             >
-              <Text
-                style={[
-                  styles.weekTabText,
-                  {
-                    color: isSelected ? "#fff" : theme.text,
-                    fontFamily: "Inter_600SemiBold",
-                  },
-                ]}
-              >
-                Week {w}
-              </Text>
-              {hasData && !isSelected && (
-                <View style={[styles.dataDot, { backgroundColor: theme.tint }]} />
-              )}
-              {w === currentWeek && !isSelected && (
-                <View style={[styles.todayDot, { backgroundColor: "#10B981" }]} />
-              )}
+              <View style={styles.weekTabInner}>
+                <View style={styles.weekTabRow}>
+                  <Text
+                    style={[
+                      styles.weekTabText,
+                      {
+                        color: isSelected ? "#fff" : theme.text,
+                        fontFamily: "Inter_600SemiBold",
+                      },
+                    ]}
+                  >
+                    Week {w}
+                  </Text>
+                  {hasData && !isSelected && (
+                    <View style={[styles.dataDot, { backgroundColor: theme.tint }]} />
+                  )}
+                  {w === currentWeek && !isSelected && (
+                    <View style={[styles.todayDot, { backgroundColor: "#10B981" }]} />
+                  )}
+                </View>
+                {prevWeeks.length > 0 && (
+                  <Text
+                    style={[
+                      styles.prevWeeksText,
+                      {
+                        color: isSelected ? "rgba(255,255,255,0.65)" : theme.textSecondary,
+                        fontFamily: "Inter_400Regular",
+                      },
+                    ]}
+                  >
+                    {prevWeeks.map((pw) => `W${pw}`).join(" · ")}
+                  </Text>
+                )}
+              </View>
             </Pressable>
           );
         })}
@@ -393,16 +411,25 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   weekTab: {
+    borderWidth: 1.5,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  weekTabInner: {
+    gap: 2,
+  },
+  weekTabRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    borderWidth: 1.5,
-    borderRadius: 20,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
   },
   weekTabText: {
     fontSize: 13,
+  },
+  prevWeeksText: {
+    fontSize: 10,
+    letterSpacing: 0.2,
   },
   dataDot: {
     width: 6,
