@@ -40,6 +40,8 @@ interface WorkoutCardProps {
   isCompleted: boolean;
   onToggleComplete: () => void;
   isToday?: boolean;
+  onPressReps?: () => void;
+  hasRepsTracking?: boolean;
 }
 
 function getCategoryIcon(category: string, color: string) {
@@ -66,6 +68,8 @@ export function WorkoutCard({
   isCompleted,
   onToggleComplete,
   isToday = false,
+  onPressReps,
+  hasRepsTracking = false,
 }: WorkoutCardProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -140,33 +144,53 @@ export function WorkoutCard({
             </Text>
           </View>
 
-          <Pressable
-            onPress={handlePress}
-            style={[
-              styles.completeBtn,
-              {
-                backgroundColor: isCompleted ? theme.tint : "transparent",
-                borderColor: isCompleted ? theme.tint : theme.border,
-              },
-            ]}
-          >
-            {isCompleted ? (
-              <Ionicons name="checkmark" size={16} color="#fff" />
-            ) : (
-              <Feather name="check" size={16} color={theme.textSecondary} />
+          <View style={styles.footerActions}>
+            {hasRepsTracking && onPressReps && (
+              <Pressable
+                onPress={async () => {
+                  await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  onPressReps();
+                }}
+                style={[
+                  styles.repsBtn,
+                  { borderColor: theme.tint, backgroundColor: theme.tint + "15" },
+                ]}
+              >
+                <MaterialCommunityIcons name="dumbbell" size={14} color={theme.tint} />
+                <Text style={[styles.repsBtnText, { color: theme.tint, fontFamily: "Inter_600SemiBold" }]}>
+                  Reps
+                </Text>
+              </Pressable>
             )}
-            <Text
+
+            <Pressable
+              onPress={handlePress}
               style={[
-                styles.completeBtnText,
+                styles.completeBtn,
                 {
-                  color: isCompleted ? "#fff" : theme.textSecondary,
-                  fontFamily: "Inter_600SemiBold",
+                  backgroundColor: isCompleted ? theme.tint : "transparent",
+                  borderColor: isCompleted ? theme.tint : theme.border,
                 },
               ]}
             >
-              {isCompleted ? "Done!" : "Mark Done"}
-            </Text>
-          </Pressable>
+              {isCompleted ? (
+                <Ionicons name="checkmark" size={16} color="#fff" />
+              ) : (
+                <Feather name="check" size={16} color={theme.textSecondary} />
+              )}
+              <Text
+                style={[
+                  styles.completeBtnText,
+                  {
+                    color: isCompleted ? "#fff" : theme.textSecondary,
+                    fontFamily: "Inter_600SemiBold",
+                  },
+                ]}
+              >
+                {isCompleted ? "Done!" : "Mark Done"}
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Animated.View>
@@ -238,6 +262,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+  footerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  repsBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  repsBtnText: {
+    fontSize: 13,
   },
   duration: {
     flexDirection: "row",

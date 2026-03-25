@@ -26,6 +26,16 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="schedule" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="reps"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: [0.9, 1],
+          sheetGrabberVisible: true,
+          sheetExpandsWhenScrolledToEdge: true,
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }

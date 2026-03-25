@@ -22,6 +22,7 @@ import { WorkoutCard } from "@/components/WorkoutCard";
 import { ProgressRing } from "@/components/ProgressRing";
 import { StartDatePicker } from "@/components/StartDatePicker";
 import { useP90XStore } from "@/hooks/useP90XStore";
+import { hasExerciseTracking } from "@/constants/exercises";
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
@@ -207,6 +208,16 @@ export default function HomeScreen() {
           isCompleted={isCompleted}
           onToggleComplete={() => toggleDayComplete(workout.day)}
           isToday={true}
+          hasRepsTracking={hasExerciseTracking(workout.title)}
+          onPressReps={() =>
+            router.push({
+              pathname: "/reps",
+              params: {
+                workoutTitle: workout.title,
+                currentWeek: String(workout.week),
+              },
+            })
+          }
         />
 
         {/* Start Date Info */}
