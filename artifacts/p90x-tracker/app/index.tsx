@@ -52,6 +52,12 @@ export default function HomeScreen() {
   };
 
   const handleReset = () => {
+    if (Platform.OS === "web") {
+      if (window.confirm("This will clear your start date and progress. Are you sure?")) {
+        resetProgram();
+      }
+      return;
+    }
     Alert.alert(
       "Reset Program",
       "This will clear your start date and progress. Are you sure?",
