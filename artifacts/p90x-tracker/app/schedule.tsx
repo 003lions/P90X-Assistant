@@ -130,7 +130,7 @@ export default function ScheduleScreen() {
                   {DOW_INITIALS[itemDate.getDay()]}
                 </Text>
                 <Text style={[styles.dateDom, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
-                  {itemDate.getDate()}
+                  {itemDate.getDate()} {itemDate.toLocaleString("default", { month: "short" })}
                 </Text>
               </View>
             ) : null}
@@ -309,14 +309,14 @@ const styles = StyleSheet.create({
   },
   dateLabel: {
     alignItems: "center",
-    minWidth: 20,
+    minWidth: 40,
   },
   dateDow: {
     fontSize: 9,
     letterSpacing: 0.3,
   },
   dateDom: {
-    fontSize: 11,
+    fontSize: 10,
     lineHeight: 14,
   },
   rowMeta: {
