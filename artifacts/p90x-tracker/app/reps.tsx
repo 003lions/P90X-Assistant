@@ -240,7 +240,7 @@ function ExerciseRow({
       {/* Rounds */}
       <View style={styles.rounds}>
         <RoundInputRow
-          label="Round 1"
+          label={exercise.rounds > 1 ? "Round 1" : "Reps"}
           reps={round1.reps}
           weight={round1.weight}
           hasWeight={exercise.hasWeight}
@@ -253,20 +253,22 @@ function ExerciseRow({
           onRepsChange={(v) => setEntry(workoutTitle, week, exercise.id, 1, "reps", v)}
           onWeightChange={(v) => setEntry(workoutTitle, week, exercise.id, 1, "weight", v)}
         />
-        <RoundInputRow
-          label="Round 2"
-          reps={round2.reps}
-          weight={round2.weight}
-          hasWeight={exercise.hasWeight}
-          editable={isCurrentWeek}
-          prevWeek={prevWeek}
-          prevReps={prev2?.reps ?? ""}
-          prevWeight={prev2?.weight ?? ""}
-          theme={theme}
-          isDark={isDark}
-          onRepsChange={(v) => setEntry(workoutTitle, week, exercise.id, 2, "reps", v)}
-          onWeightChange={(v) => setEntry(workoutTitle, week, exercise.id, 2, "weight", v)}
-        />
+        {exercise.rounds > 1 && (
+          <RoundInputRow
+            label="Round 2"
+            reps={round2.reps}
+            weight={round2.weight}
+            hasWeight={exercise.hasWeight}
+            editable={isCurrentWeek}
+            prevWeek={prevWeek}
+            prevReps={prev2?.reps ?? ""}
+            prevWeight={prev2?.weight ?? ""}
+            theme={theme}
+            isDark={isDark}
+            onRepsChange={(v) => setEntry(workoutTitle, week, exercise.id, 2, "reps", v)}
+            onWeightChange={(v) => setEntry(workoutTitle, week, exercise.id, 2, "weight", v)}
+          />
+        )}
       </View>
     </View>
   );
