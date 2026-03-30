@@ -104,10 +104,10 @@ export default function ScheduleScreen() {
           style={[
             styles.dayBadge,
             {
-              backgroundColor: isToday
-                ? theme.tint
-                : completed
+              backgroundColor: completed
                 ? "#10B981"
+                : isToday
+                ? theme.tint
                 : theme.backgroundTertiary,
             },
           ]}
