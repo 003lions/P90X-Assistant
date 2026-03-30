@@ -601,10 +601,11 @@ const styles = StyleSheet.create({
   },
   input: {
     width: 52,
-    height: 36,
+    height: 44,
     borderRadius: 8,
     borderWidth: 1,
     textAlign: "center",
     fontSize: 15,
+    paddingVertical: 0,
   },
 });
