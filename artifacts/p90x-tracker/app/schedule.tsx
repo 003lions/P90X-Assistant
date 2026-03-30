@@ -171,38 +171,40 @@ export default function ScheduleScreen() {
       </View>
 
       {/* Filter Chips */}
-      <FlatList
-        horizontal
-        data={CATEGORIES}
-        keyExtractor={(c) => c}
-        contentContainerStyle={styles.chips}
-        showsHorizontalScrollIndicator={false}
-        renderItem={({ item: cat }) => (
-          <Pressable
-            onPress={() => setFilter(cat)}
-            style={[
-              styles.chip,
-              {
-                backgroundColor:
-                  filter === cat ? theme.tint : theme.backgroundSecondary,
-                borderColor: filter === cat ? theme.tint : theme.border,
-              },
-            ]}
-          >
-            <Text
+      <View style={[styles.chipsWrapper, { borderBottomColor: theme.border }]}>
+        <FlatList
+          horizontal
+          data={CATEGORIES}
+          keyExtractor={(c) => c}
+          contentContainerStyle={styles.chips}
+          showsHorizontalScrollIndicator={false}
+          renderItem={({ item: cat }) => (
+            <Pressable
+              onPress={() => setFilter(cat)}
               style={[
-                styles.chipText,
+                styles.chip,
                 {
-                  color: filter === cat ? "#fff" : theme.textSecondary,
-                  fontFamily: "Inter_600SemiBold",
+                  backgroundColor:
+                    filter === cat ? theme.tint : theme.backgroundSecondary,
+                  borderColor: filter === cat ? theme.tint : theme.border,
                 },
               ]}
             >
-              {cat}
-            </Text>
-          </Pressable>
-        )}
-      />
+              <Text
+                style={[
+                  styles.chipText,
+                  {
+                    color: filter === cat ? "#fff" : theme.textSecondary,
+                    fontFamily: "Inter_600SemiBold",
+                  },
+                ]}
+              >
+                {cat}
+              </Text>
+            </Pressable>
+          )}
+        />
+      </View>
 
       {/* Schedule List */}
       {isLoading ? (
@@ -249,10 +251,15 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
   },
+  chipsWrapper: {
+    height: 56,
+    borderBottomWidth: 1,
+  },
   chips: {
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
     gap: 8,
+    alignItems: "center",
   },
   chip: {
     borderWidth: 1,
