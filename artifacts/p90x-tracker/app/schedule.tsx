@@ -70,14 +70,33 @@ export default function ScheduleScreen() {
     const catColor = CATEGORY_COLORS[item.category] ?? theme.textSecondary;
     const itemDate = getItemDate(item.day);
 
+    const handlePress = () => {
+      router.push({
+        pathname: "/workout-detail",
+        params: {
+          day: item.day,
+          week: item.week,
+          weekDay: item.weekDay,
+          phase: item.phase,
+          title: item.title,
+          description: item.description,
+          duration: item.duration,
+          category: item.category,
+          isRestDay: String(item.isRestDay),
+        },
+      });
+    };
+
     return (
-      <View
-        style={[
+      <Pressable
+        onPress={handlePress}
+        style={({ pressed }) => [
           styles.row,
           {
             backgroundColor: theme.backgroundSecondary,
             borderColor: isToday ? theme.tint : theme.border,
             borderWidth: isToday ? 1.5 : 1,
+            opacity: pressed ? 0.75 : 1,
           },
         ]}
       >
@@ -145,7 +164,7 @@ export default function ScheduleScreen() {
             </Text>
           </View>
         </View>
-      </View>
+      </Pressable>
     );
   };
 

@@ -26,6 +26,7 @@ function RootLayoutNav() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="schedule" options={{ headerShown: false }} />
+      <Stack.Screen name="workout-detail" options={{ headerShown: false }} />
       <Stack.Screen
         name="reps"
         options={{
