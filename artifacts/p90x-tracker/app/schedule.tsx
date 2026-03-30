@@ -55,10 +55,20 @@ export default function ScheduleScreen() {
     return data.schedule.filter((w) => w.category === filter);
   }, [data, filter]);
 
+  const DOW_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
+
+  const getItemDate = (day: number) => {
+    if (!startDate) return null;
+    const d = new Date(startDate + "T00:00:00");
+    d.setDate(d.getDate() + (day - 1));
+    return d;
+  };
+
   const renderItem = ({ item }: { item: typeof filtered[0] }) => {
     const isToday = todayDay === item.day;
     const completed = isDayCompleted(item.day);
     const catColor = CATEGORY_COLORS[item.category] ?? theme.textSecondary;
+    const itemDate = getItemDate(item.day);
 
     return (
       <View
@@ -108,13 +118,22 @@ export default function ScheduleScreen() {
             >
               {item.title}
             </Text>
-            {isToday && (
+            {isToday ? (
               <View style={[styles.todayChip, { backgroundColor: theme.tint + "20" }]}>
                 <Text style={[styles.todayChipText, { color: theme.tint, fontFamily: "Inter_700Bold" }]}>
                   TODAY
                 </Text>
               </View>
-            )}
+            ) : itemDate ? (
+              <View style={styles.dateLabel}>
+                <Text style={[styles.dateDow, { color: theme.textSecondary, fontFamily: "Inter_700Bold" }]}>
+                  {DOW_INITIALS[itemDate.getDay()]}
+                </Text>
+                <Text style={[styles.dateDom, { color: theme.textSecondary, fontFamily: "Inter_400Regular" }]}>
+                  {itemDate.getDate()}
+                </Text>
+              </View>
+            ) : null}
           </View>
           <View style={styles.rowMeta}>
             <View style={[styles.catDot, { backgroundColor: catColor }]} />
@@ -287,6 +306,18 @@ const styles = StyleSheet.create({
   todayChipText: {
     fontSize: 9,
     letterSpacing: 0.5,
+  },
+  dateLabel: {
+    alignItems: "center",
+    minWidth: 20,
+  },
+  dateDow: {
+    fontSize: 9,
+    letterSpacing: 0.3,
+  },
+  dateDom: {
+    fontSize: 11,
+    lineHeight: 14,
   },
   rowMeta: {
     flexDirection: "row",
