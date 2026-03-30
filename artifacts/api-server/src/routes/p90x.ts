@@ -11,7 +11,7 @@ router.get("/today", (req, res) => {
     return;
   }
 
-  const start = new Date(startDate);
+  const start = new Date(startDate + "T00:00:00");
   if (isNaN(start.getTime())) {
     res.status(400).json({ error: "Invalid startDate format. Use YYYY-MM-DD." });
     return;

@@ -40,7 +40,7 @@ export default function ScheduleScreen() {
 
   const todayDay = useMemo(() => {
     if (!startDate) return null;
-    const start = new Date(startDate);
+    const start = new Date(startDate + "T00:00:00");
     start.setHours(0, 0, 0, 0);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
