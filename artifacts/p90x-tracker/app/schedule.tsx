@@ -112,21 +112,17 @@ export default function ScheduleScreen() {
             },
           ]}
         >
-          {completed && !isToday ? (
-            <Feather name="check" size={12} color="#fff" />
-          ) : (
-            <Text
-              style={[
-                styles.dayNum,
-                {
-                  color: isToday || completed ? "#fff" : theme.textSecondary,
-                  fontFamily: "Inter_700Bold",
-                },
-              ]}
-            >
-              {item.day}
-            </Text>
-          )}
+          <Text
+            style={[
+              styles.dayNum,
+              {
+                color: isToday || completed ? "#fff" : theme.textSecondary,
+                fontFamily: "Inter_700Bold",
+              },
+            ]}
+          >
+            {item.day}
+          </Text>
         </View>
 
         <View style={styles.rowContent}>
